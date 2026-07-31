@@ -1,0 +1,26 @@
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: podera_match_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: podera_match_db
+      MYSQL_USER: podera_user
+      MYSQL_PASSWORD: podera_password
+    ports:
+      - "3306:3306"
+    volumes:
+      # Persistencia de datos en volumen administrado por Docker
+      - mysql_data:/var/lib/mysql
+      # Inicialización automática: ejecuta el esquema SQL al crear el contenedor por primera vez
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
+    driver: local
